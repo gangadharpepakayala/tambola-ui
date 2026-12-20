@@ -6,6 +6,7 @@ interface TambolaTicketProps {
   calledNumbers: Set<number>;
   latestNumber: number | null;
   interactive?: boolean;
+  compact?: boolean;
   onToggleNumber?: (ticketId: string, num: number, nextMarked: boolean) => void;
 }
 
@@ -14,29 +15,36 @@ export function TambolaTicket({
   calledNumbers,
   latestNumber,
   interactive = true,
+  compact = false,
   onToggleNumber,
 }: TambolaTicketProps) {
   const markedSet = new Set(ticket.markedNumbers);
 
   return (
-    <div className="rounded-2xl border border-violet-400/25 bg-gradient-to-b from-[#171236] to-[#0f0c24] p-3 sm:p-4 shadow-xl">
-      <div className="flex items-center justify-between mb-2.5">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-300">
+    <div
+      className={`rounded-2xl border border-violet-400/25 bg-[#120b30]/85 shadow-xl ${
+        compact ? "p-2 sm:p-2.5" : "p-3 sm:p-4"
+      }`}
+    >
+      <div className={`flex items-center justify-between ${compact ? "mb-1.5" : "mb-2.5"}`}>
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-violet-300">
           Ticket #{ticket.ticketNumber}
         </span>
-        <span className="text-xs text-slate-400">
+        <span className="text-[11px] font-medium text-slate-300">
           {markedSet.size} / 15 marked
         </span>
       </div>
 
-      <div className="grid grid-cols-9 gap-1 sm:gap-1.5">
+      <div className={`grid grid-cols-9 ${compact ? "gap-1 sm:gap-1.5" : "gap-1 sm:gap-1.5"}`}>
         {ticket.grid.map((row, rIdx) =>
           row.map((num, cIdx) => {
             if (num === null) {
               return (
                 <div
                   key={`${rIdx}-${cIdx}`}
-                  className="aspect-[4/3] sm:aspect-square rounded-lg bg-white/[0.03] border border-white/[0.04]"
+                  className={`${
+                    compact ? "h-8 sm:h-10 lg:h-12" : "aspect-[4/3] sm:aspect-square"
+                  } rounded-lg bg-[#160f38]/75 border border-violet-300/10`}
                 />
               );
             }
@@ -56,19 +64,21 @@ export function TambolaTicket({
                   }
                 }}
                 aria-label={`Ticket ${ticket.ticketNumber} number ${num}`}
-                className={`relative flex aspect-[4/3] sm:aspect-square items-center justify-center rounded-lg font-extrabold text-sm sm:text-base transition-all ${
+                className={`relative flex ${
+                  compact ? "h-8 sm:h-10 lg:h-12 text-xs sm:text-sm lg:text-base" : "aspect-[4/3] sm:aspect-square text-sm sm:text-base"
+                } items-center justify-center rounded-lg font-extrabold transition-all ${
                   isMarked
-                    ? "bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 shadow-md shadow-emerald-500/30 ring-1 ring-emerald-200"
+                    ? "bg-gradient-to-br from-violet-500 via-fuchsia-500 to-purple-600 text-white shadow-lg shadow-fuchsia-500/40 ring-1 ring-fuchsia-200/80"
                     : isLatest
-                    ? "bg-amber-400/25 text-amber-200 border-2 border-amber-400 animate-pulse cursor-pointer"
+                    ? "bg-pink-500/30 text-pink-100 border-2 border-pink-400 animate-pulse cursor-pointer"
                     : isCalled
                     ? "bg-violet-500/25 text-violet-100 border border-violet-400/50 hover:bg-violet-500/40 cursor-pointer"
-                    : "bg-slate-800/80 text-slate-200 border border-white/10 cursor-default"
+                    : "bg-[#1e1648] text-white/95 border border-violet-300/15 cursor-default"
                 }`}
               >
                 <span>{num}</span>
                 {isMarked && (
-                  <Check className="absolute top-0.5 right-0.5 h-3 w-3 text-slate-950 stroke-[3]" />
+                  <Check className="absolute top-0.5 right-0.5 h-2.5 w-2.5 text-white/90 stroke-[3]" />
                 )}
               </button>
             );

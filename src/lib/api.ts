@@ -93,6 +93,14 @@ export const api = {
     );
   },
 
+  getRoomTickets(roomCode: string, token: string) {
+    return request<{ tickets: TambolaTicketDTO[]; total: number }>(
+      `/api/rooms/${encodeURIComponent(roomCode)}/tickets?limit=100`,
+      { method: "GET" },
+      token
+    );
+  },
+
   startGame(roomCode: string, token: string) {
     return request<{ status: string; startedAt: string }>(
       `/api/rooms/${encodeURIComponent(roomCode)}/start`,
