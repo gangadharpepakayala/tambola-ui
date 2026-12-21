@@ -1,5 +1,6 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
+  AlertTriangle,
   Award,
   Check,
   CheckCircle2,
@@ -8,12 +9,12 @@ import {
   Clock,
   Copy,
   Crown,
+  Home,
   LayoutGrid,
   LogOut,
   Pause,
   Play,
   Settings,
-  Sparkles,
   Square,
   Ticket,
   Trophy,
@@ -21,7 +22,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type {
   CalledNumberDTO,
   PlayerDTO,
@@ -65,19 +66,19 @@ interface GameArenaProps {
 }
 
 const BALL_GRADIENTS = [
-  "from-emerald-400 to-teal-700 shadow-emerald-600/40",
-  "from-amber-400 to-orange-600 shadow-amber-500/40",
-  "from-teal-400 to-emerald-700 shadow-teal-600/40",
-  "from-yellow-500 to-amber-700 shadow-amber-600/40",
+  "from-[#25a54a] to-[#157531] shadow-emerald-700/30",
+  "from-[#f59e0b] to-[#d97706] shadow-amber-600/30",
+  "from-[#10b981] to-[#047857] shadow-emerald-700/30",
+  "from-[#fb923c] to-[#c2410c] shadow-orange-700/30",
 ];
 
 const AVATAR_COLORS = [
-  "from-emerald-500 to-teal-700",
-  "from-amber-500 to-orange-600",
-  "from-teal-500 to-emerald-700",
-  "from-yellow-500 to-amber-700",
-  "from-lime-500 to-emerald-700",
-  "from-orange-500 to-amber-800",
+  "from-[#22a047] to-[#157531]",
+  "from-[#f59e0b] to-[#d97706]",
+  "from-[#10b981] to-[#047857]",
+  "from-[#eab308] to-[#b45309]",
+  "from-[#16a34a] to-[#14532d]",
+  "from-[#ea580c] to-[#9a3412]",
 ];
 
 function formatRelativeTime(iso: string): string {
@@ -113,11 +114,62 @@ export function GameArena({
   onApproveClaim,
   onRejectClaim,
 }: GameArenaProps) {
+  const navigate = useNavigate();
   const [activeTicketIndex, setActiveTicketIndex] = useState(0);
   const [showAllNumbers, setShowAllNumbers] = useState(false);
   const [showPrizesModal, setShowPrizesModal] = useState(false);
   const [showPlayersModal, setShowPlayersModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showEndConfirmModal, setShowEndConfirmModal] = useState(false);
+  const [startingCountdown, setStartingCountdown] = useState<number | null>(null);
+  const [endedCountdown, setEndedCountdown] = useState<number | null>(null);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+  const prevStatusRef = useRef(room.status);
+
+  // Show 5s countdown modal when game transitions from waiting -> active
+  useEffect(() => {
+    if (prevStatusRef.current === "waiting" && room.status === "active") {
+      setStartingCountdown(5);
+    }
+    prevStatusRef.current = room.status;
+  }, [room.status]);
+
+  useEffect(() => {
+    if (startingCountdown === null) return;
+    if (startingCountdown <= 0) {
+      setStartingCountdown(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setStartingCountdown((c) => (c !== null ? c - 1 : null));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [startingCountdown]);
+
+  // Show 5s countdown modal when game ends, then exit room for all players (including host)
+  useEffect(() => {
+    if (room.status === "ended") {
+      setEndedCountdown(5);
+    }
+  }, [room.status]);
+
+  useEffect(() => {
+    if (endedCountdown === null) return;
+    if (endedCountdown <= 0) {
+      navigate("/");
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setEndedCountdown((c) => (c !== null ? c - 1 : null));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [endedCountdown, navigate]);
+
+  const handleCopyInviteClick = () => {
+    onCopyInvite();
+    setCopiedInvite(true);
+    window.setTimeout(() => setCopiedInvite(false), 2000);
+  };
 
   const isHost = role === "admin";
   const calledSet = useMemo(() => new Set(calledNumbers.map((c) => c.number)), [calledNumbers]);
@@ -183,63 +235,60 @@ export function GameArena({
   const extraPlayersCount = Math.max(0, players.length - visibleAvatars.length);
 
   return (
-    <div className="min-h-[100dvh] sm:h-[100dvh] flex flex-col bg-gradient-to-br from-[#062118] via-[#0b3325] to-[#1a1008] text-white overflow-x-hidden sm:overflow-hidden">
-      {/* 1. Top Header Bar */}
-      <header className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-amber-700/45 bg-[#1e1209]/92 px-2.5 py-1.5 sm:px-4 sm:py-2 backdrop-blur-md shadow-lg shadow-black/30">
+    <div className="min-h-[100dvh] sm:h-[100dvh] flex flex-col bg-gradient-to-b from-[#e9f4ec] via-[#f4f8f4] to-[#e6f1e8] text-[#163820] overflow-x-hidden sm:overflow-hidden">
+      {/* 1. Top Header Bar (Forest Green Banner) */}
+      <header className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#164b24] bg-gradient-to-r from-[#1c5e2d] via-[#267339] to-[#1a5629] px-2.5 py-2 sm:px-4 sm:py-2.5 text-white shadow-md">
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 shadow-md shadow-emerald-600/35 ring-1 ring-amber-400/40">
-              <Sparkles className="h-4 w-4 text-amber-200" />
-            </span>
-            <span className="text-sm sm:text-base font-black tracking-tight">
-              Tambola <span className="text-amber-400">Royale</span>
+          <Link
+            to="/"
+            title="Home"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1b5a2b] shadow-sm hover:bg-emerald-50 transition-colors"
+          >
+            <Home className="h-4 w-4" />
+          </Link>
+
+          <Link to="/" className="flex items-center gap-1.5">
+            <Crown className="h-4 w-4 text-amber-300" />
+            <span className="text-sm sm:text-base font-black tracking-tight text-white">
+              Tambola <span className="text-amber-300">Royale</span>
             </span>
           </Link>
 
           <button
             type="button"
             onClick={() => setShowPlayersModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-amber-700/45 bg-[#2b1a0e]/90 px-2.5 py-1 text-[11px] font-semibold text-amber-100 hover:border-emerald-400/50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[#163820] shadow-sm hover:bg-emerald-50 cursor-pointer"
           >
-            <Users className="h-3.5 w-3.5 text-emerald-400" />
+            <Users className="h-3.5 w-3.5 text-[#1f7436]" />
             <span>Players: {players.length}</span>
             <span
               className={`h-2 w-2 rounded-full ${
-                wsStatus === "connected" ? "bg-emerald-400" : "bg-amber-400 animate-pulse"
+                wsStatus === "connected" ? "bg-[#22a047]" : "bg-amber-400 animate-pulse"
               }`}
             />
           </button>
 
           <button
             type="button"
-            onClick={onCopyInvite}
+            onClick={handleCopyInviteClick}
             title="Copy invite link"
-            className="hidden md:inline-flex items-center gap-1 rounded-full border border-amber-600/35 bg-emerald-950/50 px-2.5 py-1 text-[11px] font-mono font-bold text-amber-300 hover:bg-emerald-900/50 cursor-pointer"
+            className="hidden md:inline-flex items-center gap-1 rounded-full bg-white/15 border border-white/25 px-2.5 py-1 text-[11px] font-mono font-bold text-amber-200 hover:bg-white/25 cursor-pointer"
           >
-            <span>{room.roomCode}</span>
+            <span>{copiedInvite ? "Copied!" : room.roomCode}</span>
             <Copy className="h-3 w-3" />
           </button>
         </div>
 
         {/* Right Action Controls */}
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => setShowPrizesModal(true)}
-            className="inline-flex items-center gap-1 rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25 cursor-pointer"
-          >
-            <Award className="h-3.5 w-3.5 text-amber-400" />
-            <span>Claim Prize</span>
-          </button>
-
           {isHost ? (
             <>
               <button
                 type="button"
                 onClick={() => setShowSettingsModal(true)}
-                className="inline-flex items-center gap-1 rounded-full border border-amber-700/45 bg-[#2b1a0e]/90 px-2.5 py-1 text-[11px] font-semibold text-amber-100 hover:bg-emerald-900/40 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[#163820] shadow-sm hover:bg-emerald-50 cursor-pointer"
               >
-                <Settings className="h-3.5 w-3.5 text-emerald-400" />
+                <Settings className="h-3.5 w-3.5 text-[#1f7436]" />
                 <span className="hidden sm:inline">Settings</span>
               </button>
 
@@ -248,7 +297,7 @@ export function GameArena({
                   type="button"
                   disabled={busyAction !== null}
                   onClick={onStartGame}
-                  className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 px-3 py-1 text-[11px] font-bold text-slate-950 shadow hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#28a74c] to-[#197a35] border border-white/30 px-3 py-1 text-[11px] font-bold text-white shadow hover:brightness-110 disabled:opacity-50 cursor-pointer"
                 >
                   <Play className="h-3.5 w-3.5" />
                   <span>Start Game</span>
@@ -262,7 +311,7 @@ export function GameArena({
                       type="button"
                       disabled={busyAction !== null}
                       onClick={onCallNumber}
-                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 px-3 py-1 text-[11px] font-bold text-white shadow shadow-emerald-600/30 hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#28a74c] to-[#187030] border border-white/30 px-3 py-1 text-[11px] font-bold text-white shadow hover:brightness-110 disabled:opacity-50 cursor-pointer"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
                       <span>Call Next</span>
@@ -273,10 +322,10 @@ export function GameArena({
                       type="button"
                       disabled={busyAction !== null}
                       onClick={onPauseGame}
-                      className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/30 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#faf6ee] border border-[#d6c5a9] px-2.5 py-1 text-[11px] font-bold text-[#4a3419] shadow-sm hover:bg-[#f2e9d8] disabled:opacity-50 cursor-pointer"
                     >
                       <Pause className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Pause Game</span>
+                      <span className="hidden sm:inline">Pause</span>
                     </button>
                   )}
                 </>
@@ -287,9 +336,9 @@ export function GameArena({
                   type="button"
                   disabled={busyAction !== null}
                   onClick={onResumeGame}
-                  className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#163820] shadow hover:bg-emerald-50 disabled:opacity-50 cursor-pointer"
                 >
-                  <Play className="h-3.5 w-3.5" />
+                  <Play className="h-3.5 w-3.5 text-[#1f7436]" />
                   <span>Resume</span>
                 </button>
               )}
@@ -298,8 +347,8 @@ export function GameArena({
                 <button
                   type="button"
                   disabled={busyAction !== null}
-                  onClick={onEndGame}
-                  className="inline-flex items-center gap-1 rounded-full border border-rose-500/50 bg-gradient-to-r from-rose-600 to-pink-600 px-2.5 py-1 text-[11px] font-bold text-white shadow hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                  onClick={() => setShowEndConfirmModal(true)}
+                  className="inline-flex items-center gap-1 rounded-full bg-[#e11d48] px-2.5 py-1 text-[11px] font-bold text-white shadow hover:bg-[#be123c] disabled:opacity-50 cursor-pointer"
                 >
                   <Square className="h-3 w-3 fill-current" />
                   <span className="hidden sm:inline">End Game</span>
@@ -309,21 +358,21 @@ export function GameArena({
           ) : (
             <Link
               to="/"
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[#163820] shadow-sm hover:bg-emerald-50"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-3.5 w-3.5 text-[#1f7436]" />
               <span>Leave</span>
             </Link>
           )}
         </div>
       </header>
 
-      {/* 2. Called Number & Previous Numbers Strip */}
-      <section className="shrink-0 mx-2.5 mt-1.5 sm:mx-4 sm:mt-2 flex items-center justify-between gap-2 sm:gap-4 rounded-2xl border border-amber-700/45 bg-gradient-to-r from-[#1c1109]/92 via-[#0b2b20]/88 to-[#1c1109]/92 px-3 py-2 sm:px-4 sm:py-2.5 backdrop-blur-md shadow-lg shadow-black/30">
+      {/* 2. Called Number & Recent Called Strip (White Card with Green & Wood Accents) */}
+      <section className="shrink-0 mx-2.5 mt-2 sm:mx-4 sm:mt-2.5 flex items-center justify-between gap-2 sm:gap-4 rounded-2xl border border-emerald-200/90 bg-white/95 px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm">
         {/* Current Called Ball with Countdown Progress Ring */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <div className="flex flex-col items-center">
-            <span className="text-[10px] font-semibold text-amber-200/90 mb-1">Called Number</span>
+            <span className="text-[10px] font-bold text-[#163820] mb-1">Called Number</span>
             <div className="countdown-ring-wrapper" style={countdownRingStyle}>
               <svg viewBox="0 0 64 64" className="countdown-ring-svg" aria-hidden="true">
                 <circle cx="32" cy="32" r="28" className="countdown-ring-track" />
@@ -347,7 +396,7 @@ export function GameArena({
                 disabled={!isHost || room.status !== "active" || busyAction !== null}
                 onClick={() => isHost && room.status === "active" && onCallNumber?.()}
                 title={isHost && room.status === "active" ? "Click to call next number" : undefined}
-                className={`relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 via-emerald-600 to-teal-800 p-1 shadow-[0_0_20px_rgba(16,185,129,0.5)] ring-1 ring-amber-300/60 ${
+                className={`relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#23a349] to-[#156d2f] p-1 shadow-md ${
                   isHost && room.status === "active"
                     ? "cursor-pointer hover:scale-105 transition-transform"
                     : "cursor-default"
@@ -355,24 +404,24 @@ export function GameArena({
               >
                 <span
                   key={latestNumber ?? "empty"}
-                  className="animate-ball-pop flex h-full w-full items-center justify-center rounded-full bg-[#fffaf0] text-xl sm:text-2xl font-black text-emerald-950 shadow-inner"
+                  className="animate-ball-pop flex h-full w-full items-center justify-center rounded-full bg-white text-xl sm:text-2xl font-black text-[#163820] shadow-inner"
                 >
                   {latestNumber ?? "--"}
                 </span>
               </button>
             </div>
           </div>
-          <div className="hidden sm:block h-10 w-px bg-amber-600/35" />
+          <div className="hidden sm:block h-10 w-px bg-emerald-200" />
         </div>
 
-        {/* Recent Called Numbers Stack (starts from right of Calling Number) */}
+        {/* Recent Called Numbers Stack (scrollbar hidden) */}
         <div className="flex-1 min-w-0">
-          <div className="text-[10px] font-semibold text-amber-200/80 mb-1">
+          <div className="text-[10px] font-bold text-[#163820]/80 mb-1">
             Recent Called ({calledNumbers.length})
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
+          <div className="no-scrollbar flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
             {previousNumbers.length === 0 ? (
-              <span className="text-xs text-emerald-200/70 italic">
+              <span className="text-xs text-emerald-800/60 italic">
                 {latestNumber ? "First number called!" : "Waiting for first number..."}
               </span>
             ) : (
@@ -382,8 +431,8 @@ export function GameArena({
                   <span
                     key={item.number}
                     className={`${
-                      idx === 0 ? "animate-ball-pop ring-2 ring-amber-300/80" : "ring-1 ring-white/25"
-                    } shrink-0 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-gradient-to-br ${grad} text-xs sm:text-sm font-black text-white shadow-md`}
+                      idx === 0 ? "animate-ball-pop ring-2 ring-amber-400" : "ring-1 ring-black/10"
+                    } shrink-0 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-gradient-to-br ${grad} text-xs sm:text-sm font-black text-white shadow-sm`}
                   >
                     {item.number}
                   </span>
@@ -397,35 +446,35 @@ export function GameArena({
         <button
           type="button"
           onClick={() => setShowAllNumbers(true)}
-          className="shrink-0 flex flex-col items-center justify-center gap-0.5 rounded-xl border border-amber-600/45 bg-[#2a190d]/90 px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[10px] sm:text-[11px] font-semibold text-amber-100 hover:bg-emerald-900/45 cursor-pointer"
+          className="shrink-0 flex flex-col items-center justify-center gap-0.5 rounded-xl border border-emerald-200 bg-[#f6fbf7] px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[10px] sm:text-[11px] font-bold text-[#163820] hover:bg-emerald-50 cursor-pointer shadow-sm"
         >
-          <LayoutGrid className="h-4 w-4 text-emerald-400" />
+          <LayoutGrid className="h-4 w-4 text-[#1f7436]" />
           <span>All Numbers</span>
         </button>
       </section>
 
       {/* 3. Main Split: Your Ticket (Left) + Winning Claims (Right) */}
-      <main className="flex-1 min-h-0 mx-2.5 my-1.5 sm:mx-4 sm:my-2 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3">
+      <main className="flex-1 min-h-0 mx-2.5 my-2 sm:mx-4 sm:my-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3">
         {/* Left: Your Ticket */}
-        <section className="sm:col-span-7 flex flex-col min-h-0 rounded-2xl border border-amber-700/45 bg-gradient-to-b from-[#0b2b20]/90 to-[#14170f]/92 p-2.5 sm:p-3 backdrop-blur-md shadow-xl shadow-black/25">
-          <div className="shrink-0 flex items-center justify-between gap-2 mb-1.5">
+        <section className="sm:col-span-7 flex flex-col min-h-0 rounded-2xl border border-emerald-200/90 bg-white/95 p-2.5 sm:p-3.5 shadow-sm">
+          <div className="shrink-0 flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-2">
-              <Ticket className="h-4 w-4 text-amber-400" />
-              <h2 className="text-xs sm:text-sm font-bold text-amber-50">Your Ticket</h2>
+              <Ticket className="h-4 w-4 text-[#1f7436]" />
+              <h2 className="text-xs sm:text-sm font-extrabold text-[#163820]">Your Ticket</h2>
               {isHost && (
-                <span className="rounded-full bg-amber-400/15 border border-amber-400/35 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                <span className="rounded-full bg-[#dcfce7] border border-emerald-300 px-2 py-0.5 text-[10px] font-bold text-[#166534]">
                   Host Playing
                 </span>
               )}
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="rounded-lg border border-emerald-500/30 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+              <span className="rounded-full bg-[#196f30] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
                 Manual Marking
               </span>
 
               {myTickets.length > 1 && (
-                <div className="inline-flex items-center gap-1 rounded-lg border border-amber-600/35 bg-[#24160c]/80 px-1.5 py-0.5 text-[11px] font-bold text-amber-100">
+                <div className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-[#f6fbf7] px-1.5 py-0.5 text-[11px] font-bold text-[#163820]">
                   <button
                     type="button"
                     disabled={safeIndex === 0}
@@ -450,7 +499,7 @@ export function GameArena({
                 </div>
               )}
               {myTickets.length === 1 && (
-                <span className="text-[11px] font-semibold text-amber-200/80">1 / 1</span>
+                <span className="text-[11px] font-bold text-[#163820]/80">1 / 1</span>
               )}
             </div>
           </div>
@@ -465,24 +514,24 @@ export function GameArena({
                 onToggleNumber={onToggleNumber}
               />
             ) : (
-              <div className="rounded-xl border border-dashed border-amber-600/35 p-6 text-center text-xs text-emerald-100/75">
+              <div className="rounded-xl border border-dashed border-emerald-300 p-6 text-center text-xs text-emerald-800/70">
                 No ticket assigned.
               </div>
             )}
           </div>
         </section>
 
-        {/* Right: Winning Claims */}
-        <section className="sm:col-span-5 flex flex-col min-h-0 rounded-2xl border border-amber-700/45 bg-gradient-to-b from-[#0b2b20]/90 to-[#14170f]/92 p-2.5 sm:p-3 backdrop-blur-md shadow-xl shadow-black/25">
-          <div className="shrink-0 flex items-center justify-between gap-2 mb-1.5">
+        {/* Right: Winning Claims + Claim Prize button at bottom */}
+        <section className="sm:col-span-5 flex flex-col min-h-0 rounded-2xl border border-emerald-200/90 bg-white/95 p-2.5 sm:p-3.5 shadow-sm">
+          <div className="shrink-0 flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-1.5">
-              <Trophy className="h-4 w-4 text-amber-400" />
-              <h2 className="text-xs sm:text-sm font-bold text-amber-50">
+              <Trophy className="h-4 w-4 text-amber-500" />
+              <h2 className="text-xs sm:text-sm font-extrabold text-[#163820]">
                 Winning Claims ({claimFeed.length})
               </h2>
             </div>
             {isHost && pendingCount > 0 && (
-              <span className="rounded-full bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+              <span className="rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-800">
                 {pendingCount} pending
               </span>
             )}
@@ -490,11 +539,11 @@ export function GameArena({
 
           <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-1">
             {claimFeed.length === 0 ? (
-              <div className="h-full min-h-[110px] flex flex-col items-center justify-center rounded-xl border border-dashed border-amber-700/35 px-4 py-4 text-center">
-                <Trophy className="h-6 w-6 text-amber-400/50 mb-1.5" />
-                <p className="text-xs text-emerald-100/85">No winning claims yet.</p>
-                <p className="text-[11px] text-emerald-200/65 mt-0.5">
-                  Tap <strong>Claim Prize</strong> when your ticket completes a pattern!
+              <div className="h-full min-h-[100px] flex flex-col items-center justify-center rounded-xl border border-dashed border-emerald-200 bg-[#f7fbf8] px-4 py-4 text-center">
+                <Trophy className="h-6 w-6 text-amber-500/60 mb-1.5" />
+                <p className="text-xs font-semibold text-[#163820]">No winning claims yet.</p>
+                <p className="text-[11px] text-emerald-800/70 mt-0.5">
+                  Tap <strong>Claim Prize</strong> below when your ticket completes a pattern!
                 </p>
               </div>
             ) : (
@@ -507,34 +556,34 @@ export function GameArena({
                     key={item.id}
                     className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 ${
                       isApproved
-                        ? "border-emerald-400/45 bg-gradient-to-r from-emerald-950/70 to-emerald-900/35"
+                        ? "border-emerald-200 bg-[#eaf7ed]"
                         : isPending
-                        ? "border-amber-400/45 bg-gradient-to-r from-amber-950/70 to-orange-950/35"
-                        : "border-rose-400/35 bg-rose-950/40"
+                        ? "border-amber-200 bg-amber-50/80"
+                        : "border-rose-200 bg-rose-50/80"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-full text-xs font-black shadow ${
+                        className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-full text-xs font-black shadow-sm ${
                           idx === 0
-                            ? "bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950"
+                            ? "bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950"
                             : idx === 1
-                            ? "bg-gradient-to-br from-slate-200 to-slate-400 text-slate-950"
-                            : "bg-gradient-to-br from-amber-600 to-orange-700 text-white"
+                            ? "bg-gradient-to-br from-slate-200 to-slate-400 text-slate-900"
+                            : "bg-gradient-to-br from-[#d9a468] to-[#a87842] text-white"
                         }`}
                       >
                         {idx + 1}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-white">{item.playerName}</p>
-                        <p className="truncate text-[11px] text-amber-200/90">{item.subText}</p>
+                        <p className="truncate text-xs font-extrabold text-[#163820]">{item.playerName}</p>
+                        <p className="truncate text-[11px] font-medium text-emerald-800/80">{item.subText}</p>
                       </div>
                     </div>
 
                     <div className="shrink-0 flex flex-col items-end gap-0.5">
                       {isApproved && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
-                          <CheckCircle2 className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white border border-emerald-400 px-2 py-0.5 text-[10px] font-bold text-[#166534]">
+                          <CheckCircle2 className="h-3 w-3 text-[#22a047]" />
                           Claimed
                         </span>
                       )}
@@ -545,7 +594,7 @@ export function GameArena({
                               <button
                                 type="button"
                                 onClick={() => onApproveClaim(item.claimId!)}
-                                className="inline-flex items-center gap-0.5 rounded-md bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950 hover:bg-emerald-400 cursor-pointer"
+                                className="inline-flex items-center gap-0.5 rounded-md bg-[#22a047] px-2 py-0.5 text-[10px] font-bold text-white hover:bg-[#198037] cursor-pointer"
                               >
                                 <Check className="h-3 w-3" />
                                 Approve
@@ -553,13 +602,13 @@ export function GameArena({
                               <button
                                 type="button"
                                 onClick={() => onRejectClaim(item.claimId!)}
-                                className="inline-flex items-center gap-0.5 rounded-md bg-rose-500/80 px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-rose-500 cursor-pointer"
+                                className="inline-flex items-center gap-0.5 rounded-md bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-rose-600 cursor-pointer"
                               >
                                 <X className="h-3 w-3" />
                               </button>
                             </>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/25 border border-amber-400/50 px-2 py-0.5 text-[10px] font-bold text-amber-200">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-800">
                               <Clock className="h-3 w-3" />
                               Pending
                             </span>
@@ -567,31 +616,43 @@ export function GameArena({
                         </div>
                       )}
                       {item.status === "rejected" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/25 border border-rose-400/50 px-2 py-0.5 text-[10px] font-bold text-rose-200">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 border border-rose-300 px-2 py-0.5 text-[10px] font-bold text-rose-800">
                           Rejected
                         </span>
                       )}
-                      <span className="text-[10px] text-slate-400">{item.timeText}</span>
+                      <span className="text-[10px] text-emerald-800/60">{item.timeText}</span>
                     </div>
                   </div>
                 );
               })
             )}
           </div>
+
+          {/* Claim Prize Button in Winning Claims bottom section */}
+          <div className="shrink-0 pt-2 mt-2 border-t border-emerald-100">
+            <button
+              type="button"
+              onClick={() => setShowPrizesModal(true)}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d8aa6f] via-[#c79355] to-[#b07b3d] px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:brightness-105 transition-all cursor-pointer"
+            >
+              <Award className="h-4 w-4 text-amber-100" />
+              <span>Claim Prize</span>
+            </button>
+          </div>
         </section>
       </main>
 
       {/* 4. Bottom Footer Bar */}
-      <footer className="shrink-0 mx-2.5 mb-1.5 sm:mx-4 sm:mb-2 flex items-center justify-between gap-2">
+      <footer className="shrink-0 mx-2.5 mb-2 sm:mx-4 sm:mb-2.5 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setShowPlayersModal(true)}
-          className="flex-1 min-w-0 flex items-center gap-2.5 rounded-2xl border border-amber-700/45 bg-[#1c1109]/90 px-3 py-1.5 text-left hover:border-emerald-400/50 cursor-pointer"
+          className="flex-1 min-w-0 flex items-center gap-2.5 rounded-2xl border border-emerald-200/90 bg-white/95 px-3 py-1.5 text-left shadow-sm hover:border-emerald-300 cursor-pointer"
         >
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-100 shrink-0">
-            <Users className="h-4 w-4 text-emerald-400" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#163820] shrink-0">
+            <Users className="h-4 w-4 text-[#1f7436]" />
             <span>Playing Players</span>
-            <ChevronRight className="h-3.5 w-3.5 text-amber-400/70" />
+            <ChevronRight className="h-3.5 w-3.5 text-emerald-700/60" />
           </span>
 
           <div className="flex items-center -space-x-1.5 overflow-hidden">
@@ -601,41 +662,41 @@ export function GameArena({
                 title={`${p.displayName}${p.role === "admin" ? " (Host)" : ""}`}
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${
                   AVATAR_COLORS[idx % AVATAR_COLORS.length]
-                } text-[11px] font-extrabold text-white ring-2 ring-[#1c1109]`}
+                } text-[11px] font-extrabold text-white ring-2 ring-white`}
               >
                 {p.displayName.slice(0, 1).toUpperCase()}
               </span>
             ))}
             {extraPlayersCount > 0 && (
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-800 text-[10px] font-bold text-amber-100 ring-2 ring-[#1c1109]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#196f30] text-[10px] font-bold text-white ring-2 ring-white">
                 +{extraPlayersCount}
               </span>
             )}
           </div>
         </button>
 
-        <div className="shrink-0 flex flex-col items-end justify-center rounded-2xl border border-amber-700/45 bg-[#1c1109]/90 px-3.5 py-1.5">
-          <div className="flex items-center gap-1.5 text-xs font-bold">
+        <div className="shrink-0 flex flex-col items-end justify-center rounded-2xl border border-emerald-200/90 bg-white/95 px-3.5 py-1.5 shadow-sm">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold">
             <span
               className={`h-2 w-2 rounded-full ${
                 room.status === "active"
-                  ? "bg-emerald-400 animate-pulse"
+                  ? "bg-[#22a047] animate-pulse"
                   : room.status === "paused"
-                  ? "bg-amber-400"
+                  ? "bg-amber-500"
                   : room.status === "ended"
-                  ? "bg-rose-400"
-                  : "bg-sky-400"
+                  ? "bg-rose-500"
+                  : "bg-sky-500"
               }`}
             />
             <span
               className={
                 room.status === "active"
-                  ? "text-emerald-300"
+                  ? "text-[#166534]"
                   : room.status === "paused"
-                  ? "text-amber-300"
+                  ? "text-amber-700"
                   : room.status === "ended"
-                  ? "text-rose-300"
-                  : "text-sky-300"
+                  ? "text-rose-700"
+                  : "text-sky-700"
               }
             >
               {room.status === "active"
@@ -647,7 +708,7 @@ export function GameArena({
                 : "Waiting to Start"}
             </span>
           </div>
-          <span className="text-[10px] text-slate-300">
+          <span className="text-[10px] font-medium text-[#163820]/75">
             Remaining: <strong>{remainingCount}</strong> / 90
           </span>
         </div>
@@ -655,14 +716,14 @@ export function GameArena({
 
       {/* Modal: All Numbers 1-90 */}
       {showAllNumbers && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
-          <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-amber-700/50 bg-[#0d261d] p-4 shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm">
+          <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-emerald-200 bg-white p-4 shadow-2xl space-y-3 text-[#163820]">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white">All Numbers (1–90)</h3>
+              <h3 className="text-sm font-extrabold">All Numbers (1–90)</h3>
               <button
                 type="button"
                 onClick={() => setShowAllNumbers(false)}
-                className="rounded-lg p-1 text-slate-300 hover:bg-white/10 cursor-pointer"
+                className="rounded-lg p-1 text-emerald-800/70 hover:bg-emerald-50 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -674,13 +735,13 @@ export function GameArena({
 
       {/* Modal: Claim Prize */}
       {showPrizesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
-          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-amber-700/50 bg-[#0d261d] p-4 shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm">
+          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-emerald-200 bg-white p-4 shadow-2xl space-y-3 text-[#163820]">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-white">Claim a Prize</h3>
+                <h3 className="text-sm font-extrabold">Claim a Prize</h3>
                 {selectedTicket && (
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-emerald-800/70">
                     Claiming with Ticket #{selectedTicket.ticketNumber}
                   </p>
                 )}
@@ -688,7 +749,7 @@ export function GameArena({
               <button
                 type="button"
                 onClick={() => setShowPrizesModal(false)}
-                className="rounded-lg p-1 text-slate-300 hover:bg-white/10 cursor-pointer"
+                className="rounded-lg p-1 text-emerald-800/70 hover:bg-emerald-50 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -714,16 +775,16 @@ export function GameArena({
 
       {/* Modal: Players */}
       {showPlayersModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
-          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-amber-700/50 bg-[#0d261d] p-4 shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm">
+          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-emerald-200 bg-white p-4 shadow-2xl space-y-3 text-[#163820]">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-extrabold">
                 Playing Players ({players.length} / {room.maxPlayers})
               </h3>
               <button
                 type="button"
                 onClick={() => setShowPlayersModal(false)}
-                className="rounded-lg p-1 text-slate-300 hover:bg-white/10 cursor-pointer"
+                className="rounded-lg p-1 text-emerald-800/70 hover:bg-emerald-50 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -732,26 +793,26 @@ export function GameArena({
               {players.map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2"
+                  className="flex items-center justify-between rounded-xl border border-emerald-100 bg-[#f6fbf7] px-3 py-2"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className={`h-2 w-2 rounded-full ${
-                        p.connectionStatus === "connected" ? "bg-emerald-400" : "bg-slate-500"
+                        p.connectionStatus === "connected" ? "bg-[#22a047]" : "bg-slate-400"
                       }`}
                     />
-                    <span className="truncate text-xs font-semibold text-white">
+                    <span className="truncate text-xs font-bold text-[#163820]">
                       {p.displayName}
                     </span>
                     {p.role === "admin" && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 border border-amber-300 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
                         <Crown className="h-2.5 w-2.5" />
                         Host
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[11px] text-slate-400">{p.ticketCount} tickets</span>
+                    <span className="text-[11px] text-emerald-800/70">{p.ticketCount} tickets</span>
                   </div>
                 </div>
               ))}
@@ -762,64 +823,170 @@ export function GameArena({
 
       {/* Modal: Host Settings & Room Info */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-amber-700/50 bg-[#0d261d] p-4 shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-emerald-200 bg-white p-4 shadow-2xl space-y-3 text-[#163820]">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white">Room Settings & Invite</h3>
+              <h3 className="text-sm font-extrabold">Room Settings & Invite</h3>
               <button
                 type="button"
                 onClick={() => setShowSettingsModal(false)}
-                className="rounded-lg p-1 text-slate-300 hover:bg-white/10 cursor-pointer"
+                className="rounded-lg p-1 text-emerald-800/70 hover:bg-emerald-50 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 flex items-center justify-between">
+            <div className="rounded-xl border border-emerald-200 bg-[#f6fbf7] p-3 flex items-center justify-between">
               <div>
-                <p className="text-[11px] text-slate-400">Room Code</p>
-                <p className="font-mono text-lg font-black tracking-widest text-amber-300">
+                <p className="text-[11px] text-emerald-800/70">Room Code</p>
+                <p className="font-mono text-lg font-black tracking-widest text-[#166534]">
                   {room.roomCode}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={onCopyInvite}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600/25 border border-emerald-400/40 px-3 py-1.5 text-xs font-bold text-emerald-100 hover:bg-emerald-600/40 cursor-pointer"
+                onClick={handleCopyInviteClick}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#196f30] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#145826] cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5" />
-                Copy Invite
+                {copiedInvite ? "Copied!" : "Copy Invite"}
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-                <p className="text-slate-400 text-[10px]">Calling Mode</p>
-                <p className="font-semibold text-white">
+              <div className="rounded-xl border border-emerald-100 bg-[#f6fbf7] p-2.5">
+                <p className="text-emerald-800/70 text-[10px]">Calling Mode</p>
+                <p className="font-bold text-[#163820]">
                   {room.settings.autoCallEnabled
                     ? `Auto (${room.settings.callIntervalSeconds}s)`
                     : "Manual"}
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-                <p className="text-slate-400 text-[10px]">Claim Validation</p>
-                <p className="font-semibold text-white capitalize">
+              <div className="rounded-xl border border-emerald-100 bg-[#f6fbf7] p-2.5">
+                <p className="text-emerald-800/70 text-[10px]">Claim Validation</p>
+                <p className="font-bold text-[#163820] capitalize">
                   {room.settings.claimValidationMode}
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-                <p className="text-slate-400 text-[10px]">Ticket Marking</p>
-                <p className="font-semibold text-white">Manual Only</p>
+              <div className="rounded-xl border border-emerald-100 bg-[#f6fbf7] p-2.5">
+                <p className="text-emerald-800/70 text-[10px]">Ticket Marking</p>
+                <p className="font-bold text-[#163820]">Manual Only</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-                <p className="text-slate-400 text-[10px]">Tickets / Player</p>
-                <p className="font-semibold text-white">{room.ticketsPerPlayer}</p>
+              <div className="rounded-xl border border-emerald-100 bg-[#f6fbf7] p-2.5">
+                <p className="text-emerald-800/70 text-[10px]">Tickets / Player</p>
+                <p className="font-bold text-[#163820]">{room.ticketsPerPlayer}</p>
               </div>
             </div>
           </div>
         </div>
       )}
 
+      {/* Modal: Host Confirm End Game */}
+      {showEndConfirmModal && onEndGame && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-rose-200 bg-white p-5 shadow-2xl space-y-4 text-center text-[#163820]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+              <AlertTriangle className="h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold">End Game?</h3>
+              <p className="text-xs text-slate-600 mt-1">
+                Are you sure you want to end this game? All players will be notified and removed from the room.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowEndConfirmModal(false)}
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => {
+                  setShowEndConfirmModal(false);
+                  onEndGame();
+                }}
+                className="flex-1 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+              >
+                Okay, End Game
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Game Starting (5s countdown) */}
+      {startingCountdown !== null && startingCountdown > 0 && room.status === "active" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-emerald-200 bg-white p-6 shadow-2xl text-center space-y-3 text-[#163820]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#23a349] to-[#157531] text-2xl font-black text-white shadow-lg">
+              {startingCountdown}
+            </div>
+            <h3 className="text-lg font-extrabold">Game Starting!</h3>
+            <p className="text-xs text-emerald-800/80">
+              Get your tickets ready. Starting in {startingCountdown} second{startingCountdown === 1 ? "" : "s"}...
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Game Paused */}
+      {room.status === "paused" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-amber-300 bg-white p-6 shadow-2xl text-center space-y-4 text-[#163820]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+              <Pause className="h-7 w-7" />
+            </div>
+            <div>
+              <h3 className="text-lg font-extrabold">Game Paused</h3>
+              <p className="text-xs text-emerald-800/75 mt-1">
+                {isHost
+                  ? "You paused the game. Click Resume when ready to continue."
+                  : "Host has paused the game. Please wait..."}
+              </p>
+            </div>
+            {isHost && onResumeGame && (
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={onResumeGame}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#23a349] to-[#157531] px-4 py-2.5 text-xs font-bold text-white shadow hover:brightness-110 disabled:opacity-50 cursor-pointer"
+              >
+                <Play className="h-4 w-4" />
+                Resume Game
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Game Ended (5s auto-exit for all players including host) */}
+      {room.status === "ended" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-rose-200 bg-white p-6 shadow-2xl text-center space-y-4 text-[#163820]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+              <LogOut className="h-7 w-7" />
+            </div>
+            <div>
+              <h3 className="text-lg font-extrabold">Game Ended</h3>
+              <p className="text-xs text-slate-600 mt-1">
+                Host ended the game. Leaving room in{" "}
+                <strong className="text-rose-600">{endedCountdown ?? 5}s</strong>...
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="w-full rounded-xl bg-[#196f30] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#145826] cursor-pointer"
+            >
+              Leave Room Now
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

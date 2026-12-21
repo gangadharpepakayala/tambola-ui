@@ -11,18 +11,18 @@ interface HeaderProps {
 
 export function Header({ roomCode, roomName, wsStatus, rightSlot }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-amber-700/40 bg-[#1b1008]/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-[#164b24] bg-gradient-to-r from-[#1c5e2d] via-[#267339] to-[#1a5629] text-white shadow-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 via-teal-600 to-amber-500 shadow-lg shadow-emerald-600/25 ring-1 ring-amber-300/35">
-            <Sparkles className="h-5 w-5 text-white" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#1b5a2b] shadow-sm">
+            <Sparkles className="h-5 w-5" />
           </div>
           <div>
-            <span className="text-base font-extrabold tracking-tight bg-gradient-to-r from-white via-emerald-200 to-amber-200 bg-clip-text text-transparent">
-              Tambola Royale
+            <span className="text-base font-extrabold tracking-tight text-white">
+              Tambola <span className="text-amber-300">Royale</span>
             </span>
             {roomName && (
-              <p className="text-xs text-slate-400 leading-none mt-0.5 truncate max-w-[160px] sm:max-w-xs">
+              <p className="text-xs text-emerald-100 leading-none mt-0.5 truncate max-w-[160px] sm:max-w-xs">
                 {roomName} {roomCode ? `• ${roomCode}` : ""}
               </p>
             )}

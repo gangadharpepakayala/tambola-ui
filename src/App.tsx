@@ -1,6 +1,5 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { ToastContainer } from "./components/Toast";
 import { CreateRoomPage } from "./pages/CreateRoomPage";
 import { HomePage } from "./pages/HomePage";
 import { JoinRoomPage } from "./pages/JoinRoomPage";
@@ -33,7 +32,6 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
-      <ToastContainer />
     </BrowserRouter>
   );
 }

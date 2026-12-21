@@ -70,30 +70,30 @@ export function JoinRoomPage() {
       <main className="mx-auto w-full max-w-md flex-1 px-4 py-10">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white mb-4"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#166534] hover:underline mb-4"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
         </Link>
 
         <form
           onSubmit={handleJoin}
-          className="rounded-3xl border border-amber-700/45 bg-[#0c261d]/90 p-6 sm:p-8 shadow-2xl space-y-5 backdrop-blur-md"
+          className="rounded-3xl border border-emerald-200 bg-white p-6 sm:p-8 shadow-xl space-y-5 text-[#163820]"
         >
           <div>
-            <h1 className="text-2xl font-black text-white">Join a Game</h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <h1 className="text-2xl font-black text-[#163820]">Join a Game</h1>
+            <p className="text-xs text-emerald-800/70 mt-1">
               Enter the 6-character room code shared by your host.
             </p>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
+            <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-[#163820] mb-1.5">
               Room Code
             </label>
             <div className="flex gap-2">
@@ -107,13 +107,13 @@ export function JoinRoomPage() {
                   setRoomPreview(null);
                 }}
                 placeholder="e.g. X7K9M2"
-                className="flex-1 rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-sm font-mono uppercase tracking-widest text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                className="flex-1 rounded-xl border border-emerald-200 bg-[#f7fbf8] px-3.5 py-2.5 text-sm font-mono uppercase tracking-widest text-[#163820] placeholder:text-emerald-800/40 focus:border-[#1f7436] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleCheckRoom}
                 disabled={checking || roomCode.trim().length < 4}
-                className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+                className="rounded-xl border border-[#c79e6b] bg-[#f7ebd7] px-3.5 py-2 text-xs font-bold text-[#4a2e12] hover:bg-[#efdcb9] disabled:opacity-40 cursor-pointer"
               >
                 {checking ? "..." : "Verify"}
               </button>
@@ -121,18 +121,18 @@ export function JoinRoomPage() {
           </div>
 
           {roomPreview && (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs space-y-1">
-              <p className="font-bold text-emerald-200">{roomPreview.roomName}</p>
-              <p className="text-emerald-300/80">
+            <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs space-y-1">
+              <p className="font-bold text-[#166534]">{roomPreview.roomName}</p>
+              <p className="text-emerald-800/80">
                 Host: {roomPreview.hostName} • {roomPreview.playerCount}/{roomPreview.maxPlayers}{" "}
                 players • {roomPreview.ticketsPerPlayer} ticket(s) each
               </p>
-              <p className="text-emerald-300/80 capitalize">Status: {roomPreview.status}</p>
+              <p className="text-emerald-800/80 capitalize">Status: {roomPreview.status}</p>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-[#163820] mb-1.5">
               Your Display Name
             </label>
             <input
@@ -143,14 +143,14 @@ export function JoinRoomPage() {
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
               placeholder="e.g. Priya"
-              className="w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+              className="w-full rounded-xl border border-emerald-200 bg-[#f7fbf8] px-3.5 py-2.5 text-sm text-[#163820] placeholder:text-emerald-800/40 focus:border-[#1f7436] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={joining}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-600 to-amber-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#23a349] to-[#157531] px-6 py-3.5 text-sm font-bold text-white shadow-md hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer"
           >
             {joining ? (
               <>

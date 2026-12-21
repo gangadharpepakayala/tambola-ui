@@ -9,12 +9,12 @@ export function NumberBoard({ calledNumbers, latestNumber }: NumberBoardProps) {
   const calledSet = new Set(calledNumbers.map((c) => c.number));
 
   return (
-    <div className="rounded-2xl border border-amber-700/40 bg-[#0b231b]/80 p-4 backdrop-blur-md">
+    <div className="rounded-2xl border border-emerald-200 bg-[#f6fbf7] p-4">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-amber-100">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-950">
           Number Board (1–90)
         </h3>
-        <span className="text-xs font-medium text-emerald-300">
+        <span className="text-xs font-bold text-emerald-700">
           {calledNumbers.length} / 90
         </span>
       </div>
@@ -31,10 +31,10 @@ export function NumberBoard({ calledNumbers, latestNumber }: NumberBoardProps) {
               data-testid={`board-num-${num}`}
               className={`flex aspect-square items-center justify-center rounded-lg text-xs sm:text-sm font-bold transition-all ${
                 isLatest
-                  ? "bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 ring-2 ring-amber-200 shadow-lg shadow-amber-500/40 scale-105"
+                  ? "bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 ring-2 ring-amber-300 shadow-md scale-105"
                   : isCalled
-                  ? "bg-emerald-600/85 text-white border border-emerald-400/45 shadow-sm"
-                  : "bg-white/5 text-emerald-200/40 border border-white/5"
+                  ? "bg-emerald-600 text-white border border-emerald-700/30 shadow-sm"
+                  : "bg-white text-emerald-900/40 border border-emerald-200/70"
               }`}
             >
               {num}

@@ -13,7 +13,6 @@ interface TambolaTicketProps {
 export function TambolaTicket({
   ticket,
   calledNumbers,
-  latestNumber,
   interactive = true,
   compact = false,
   onToggleNumber,
@@ -22,15 +21,15 @@ export function TambolaTicket({
 
   return (
     <div
-      className={`rounded-2xl border border-amber-700/50 bg-[#1a1109]/92 shadow-xl shadow-black/40 ${
-        compact ? "p-2 sm:p-2.5" : "p-3 sm:p-4"
+      className={`rounded-2xl border-2 border-[#a87842] bg-gradient-to-br from-[#e7c79a] via-[#dcb27d] to-[#cca068] shadow-lg shadow-[#6b4823]/20 ${
+        compact ? "p-2.5 sm:p-3" : "p-3 sm:p-4"
       }`}
     >
       <div className={`flex items-center justify-between ${compact ? "mb-1.5" : "mb-2.5"}`}>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#4a2e12]">
           Ticket #{ticket.ticketNumber}
         </span>
-        <span className="text-[11px] font-medium text-emerald-200/80">
+        <span className="text-[11px] font-bold text-[#4a2e12]">
           {markedSet.size} / 15 marked
         </span>
       </div>
@@ -44,14 +43,13 @@ export function TambolaTicket({
                   key={`${rIdx}-${cIdx}`}
                   className={`${
                     compact ? "h-8 sm:h-10 lg:h-12" : "aspect-[4/3] sm:aspect-square"
-                  } rounded-lg bg-[#082018]/75 border border-emerald-500/15`}
+                  } rounded-lg bg-[#edd5b3]/75 border border-[#c89e6a]/70 shadow-inner`}
                 />
               );
             }
 
             const isCalled = calledNumbers.has(num);
             const isMarked = markedSet.has(num);
-            const isLatest = latestNumber === num;
 
             return (
               <button
@@ -68,17 +66,15 @@ export function TambolaTicket({
                   compact ? "h-8 sm:h-10 lg:h-12 text-xs sm:text-sm lg:text-base" : "aspect-[4/3] sm:aspect-square text-sm sm:text-base"
                 } items-center justify-center rounded-lg font-extrabold transition-all ${
                   isMarked
-                    ? "bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-600/40 ring-1 ring-amber-300/80"
-                    : isLatest
-                    ? "bg-amber-500/35 text-amber-100 border-2 border-amber-400 animate-pulse cursor-pointer"
-                    : isCalled
-                    ? "bg-amber-500/20 text-amber-100 border border-amber-400/50 hover:bg-amber-500/35 cursor-pointer"
-                    : "bg-[#0e3427] text-emerald-50/95 border border-emerald-500/25 cursor-default"
+                    ? "bg-gradient-to-br from-[#23a349] to-[#157531] text-white shadow-md shadow-emerald-900/25 ring-1 ring-white/80 cursor-pointer"
+                    : `bg-[#fbf4e8] text-[#1f291e] border border-[#c9a16e] shadow-sm ${
+                        interactive && isCalled ? "hover:bg-[#f5e7d0] cursor-pointer" : "cursor-default"
+                      }`
                 }`}
               >
                 <span>{num}</span>
                 {isMarked && (
-                  <Check className="absolute top-0.5 right-0.5 h-2.5 w-2.5 text-white/90 stroke-[3]" />
+                  <Check className="absolute top-0.5 right-0.5 h-2.5 w-2.5 text-white stroke-[3]" />
                 )}
               </button>
             );

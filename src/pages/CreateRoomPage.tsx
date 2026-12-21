@@ -83,31 +83,31 @@ export function CreateRoomPage() {
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white mb-4"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#166534] hover:underline mb-4"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
         </Link>
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-3xl border border-amber-700/45 bg-[#0c261d]/90 p-6 sm:p-8 shadow-2xl space-y-6 backdrop-blur-md"
+          className="rounded-3xl border border-emerald-200 bg-white p-6 sm:p-8 shadow-xl space-y-6 text-[#163820]"
         >
           <div>
-            <h1 className="text-2xl font-black text-white">Create Game Room</h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <h1 className="text-2xl font-black text-[#163820]">Create Game Room</h1>
+            <p className="text-xs text-emerald-800/70 mt-1">
               Configure your Tambola room rules, calling pace, and prizes.
             </p>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
+            <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700">
               {error}
             </div>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#163820] mb-1.5">
                 Host Name
               </label>
               <input
@@ -118,12 +118,12 @@ export function CreateRoomPage() {
                 value={hostName}
                 onChange={(e) => setHostName(e.target.value)}
                 placeholder="e.g. Alex"
-                className="w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                className="w-full rounded-xl border border-emerald-200 bg-[#f7fbf8] px-3.5 py-2.5 text-sm text-[#163820] placeholder:text-emerald-800/40 focus:border-[#1f7436] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#163820] mb-1.5">
                 Room Name
               </label>
               <input
@@ -134,12 +134,12 @@ export function CreateRoomPage() {
                 value={roomName}
                 onChange={(e) => setRoomName(e.target.value)}
                 placeholder="e.g. Friday Night Housie"
-                className="w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none"
+                className="w-full rounded-xl border border-emerald-200 bg-[#f7fbf8] px-3.5 py-2.5 text-sm text-[#163820] placeholder:text-emerald-800/40 focus:border-[#1f7436] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#163820] mb-1.5">
                 Max Players (2–500)
               </label>
               <input
@@ -148,18 +148,18 @@ export function CreateRoomPage() {
                 max={500}
                 value={maxPlayers}
                 onChange={(e) => setMaxPlayers(Number(e.target.value))}
-                className="w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-sm text-white focus:border-violet-400 focus:outline-none"
+                className="w-full rounded-xl border border-emerald-200 bg-[#f7fbf8] px-3.5 py-2.5 text-sm text-[#163820] focus:border-[#1f7436] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#163820] mb-1.5">
                 Tickets Per Player (1–6)
               </label>
               <select
                 value={ticketsPerPlayer}
                 onChange={(e) => setTicketsPerPlayer(Number(e.target.value))}
-                className="w-full rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-violet-400 focus:outline-none"
+                className="w-full rounded-xl border border-emerald-200 bg-[#f7fbf8] px-3.5 py-2.5 text-sm text-[#163820] focus:border-[#1f7436] focus:outline-none"
               >
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <option key={n} value={n}>
@@ -170,15 +170,15 @@ export function CreateRoomPage() {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 pt-2 border-t border-white/10">
+          <div className="grid gap-4 sm:grid-cols-2 pt-2 border-t border-emerald-100">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#163820] mb-1.5">
                 Number Calling Mode
               </label>
               <select
                 value={autoCallEnabled ? "auto" : "manual"}
                 onChange={(e) => setAutoCallEnabled(e.target.value === "auto")}
-                className="w-full rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-violet-400 focus:outline-none"
+                className="w-full rounded-xl border border-emerald-200 bg-[#f7fbf8] px-3.5 py-2.5 text-sm text-[#163820] focus:border-[#1f7436] focus:outline-none"
               >
                 <option value="manual">Manual (Host clicks Call)</option>
                 <option value="auto">Automatic (Timer)</option>
@@ -186,7 +186,7 @@ export function CreateRoomPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#163820] mb-1.5">
                 Auto-Call Interval (seconds)
               </label>
               <input
@@ -196,12 +196,12 @@ export function CreateRoomPage() {
                 disabled={!autoCallEnabled}
                 value={callIntervalSeconds}
                 onChange={(e) => setCallIntervalSeconds(Number(e.target.value))}
-                className="w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-sm text-white disabled:opacity-40 focus:border-violet-400 focus:outline-none"
+                className="w-full rounded-xl border border-emerald-200 bg-[#f7fbf8] px-3.5 py-2.5 text-sm text-[#163820] disabled:opacity-40 focus:border-[#1f7436] focus:outline-none"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-[#163820] mb-1.5">
                 Claim Validation Mode
               </label>
               <div className="grid grid-cols-2 gap-3">
@@ -212,8 +212,8 @@ export function CreateRoomPage() {
                     onClick={() => setClaimValidationMode(mode)}
                     className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all cursor-pointer ${
                       claimValidationMode === mode
-                        ? "border-emerald-400 bg-emerald-500/20 text-white"
-                        : "border-white/10 bg-white/[0.02] text-slate-400 hover:bg-white/[0.05]"
+                        ? "border-[#1f7436] bg-emerald-50 text-[#163820]"
+                        : "border-emerald-200 bg-white text-emerald-800/70 hover:bg-emerald-50/50"
                     }`}
                   >
                     <p className="font-bold capitalize">{mode} Verification</p>
@@ -228,8 +228,8 @@ export function CreateRoomPage() {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-white/10">
-            <label className="block text-xs font-semibold text-slate-300 mb-2">
+          <div className="pt-2 border-t border-emerald-100">
+            <label className="block text-xs font-bold text-[#163820] mb-2">
               Enabled Prizes
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -240,8 +240,8 @@ export function CreateRoomPage() {
                   onClick={() => togglePrize(p.prizeCode)}
                   className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
                     p.isEnabled
-                      ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-200"
-                      : "border-white/10 bg-white/[0.02] text-slate-500"
+                      ? "border-[#22a047] bg-emerald-50 text-[#166534]"
+                      : "border-emerald-100 bg-white text-emerald-800/40"
                   }`}
                 >
                   {p.name}
@@ -253,7 +253,7 @@ export function CreateRoomPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-600 to-amber-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#23a349] to-[#157531] px-6 py-3.5 text-sm font-bold text-white shadow-md hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer"
           >
             {submitting ? (
               <>
