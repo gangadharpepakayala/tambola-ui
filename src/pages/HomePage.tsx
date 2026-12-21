@@ -12,16 +12,16 @@ export function HomePage() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-12 space-y-12">
         {/* Hero */}
-        <section className="relative overflow-hidden rounded-3xl border border-violet-400/20 bg-gradient-to-br from-[#1d1447]/90 via-[#120e2c]/95 to-[#0b091b] p-6 sm:p-10 shadow-2xl">
+        <section className="relative overflow-hidden rounded-3xl border border-amber-700/45 bg-gradient-to-br from-[#0e3a2c]/95 via-[#09241b]/95 to-[#1c1109]/95 p-6 sm:p-10 shadow-2xl">
           <div className="max-w-2xl space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">
               <Sparkles className="h-3.5 w-3.5" />
               Real-Time Multiplayer Housie
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
               Host & Play Live{" "}
-              <span className="bg-gradient-to-r from-violet-300 via-fuchsia-300 to-amber-300 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-300 bg-clip-text text-transparent">
                 Tambola
               </span>{" "}
               Anywhere
@@ -36,14 +36,14 @@ export function HomePage() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 to="/create"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-500/30 hover:brightness-110 transition-all"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-600 to-amber-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/30 hover:brightness-110 transition-all"
               >
                 <Plus className="h-4 w-4" />
                 Create Game
               </Link>
               <Link
                 to="/join"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-bold text-white hover:bg-white/10 transition-all"
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-600/40 bg-[#24160c]/80 px-6 py-3.5 text-sm font-bold text-amber-100 hover:bg-[#311e10] transition-all"
               >
                 <Users className="h-4 w-4" />
                 Join Game
@@ -73,9 +73,9 @@ export function HomePage() {
 
         {/* How to Play & Rules */}
         <section className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-white/10 bg-slate-900/50 p-6 space-y-4">
+          <div className="rounded-2xl border border-amber-700/40 bg-[#0d281f]/80 p-6 space-y-4">
             <div className="flex items-center gap-2.5">
-              <BookOpen className="h-5 w-5 text-violet-400" />
+              <BookOpen className="h-5 w-5 text-emerald-400" />
               <h2 className="text-lg font-bold text-white">How to Play</h2>
             </div>
             <ol className="space-y-3 text-sm text-slate-300 list-decimal list-inside">
@@ -89,7 +89,7 @@ export function HomePage() {
               </li>
               <li>
                 <strong className="text-white">Mark Numbers:</strong> As the host calls numbers
-                from 1 to 90, mark matching numbers manually or via Auto-Mark.
+                from 1 to 90, tap matching numbers on your ticket to mark them manually.
               </li>
               <li>
                 <strong className="text-white">Claim Prizes:</strong> Tap Claim as soon as you
@@ -98,7 +98,7 @@ export function HomePage() {
             </ol>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-slate-900/50 p-6 space-y-4">
+          <div className="rounded-2xl border border-amber-700/40 bg-[#0d281f]/80 p-6 space-y-4">
             <div className="flex items-center gap-2.5">
               <Crown className="h-5 w-5 text-amber-400" />
               <h2 className="text-lg font-bold text-white">Winning Combinations</h2>

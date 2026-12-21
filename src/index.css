@@ -2,7 +2,7 @@
 
 @layer base {
   body {
-    background: radial-gradient(circle at top center, #1e1345 0%, #090818 55%, #050510 100%);
+    background: radial-gradient(circle at top center, #0e3d2f 0%, #072219 50%, #170d07 100%);
     min-height: 100vh;
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
@@ -26,18 +26,74 @@
   animation: ballPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Custom sleek scrollbar */
+/* Countdown progress ring for Calling Number */
+@keyframes countdownRing {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: var(--ring-circumference, 175.93);
+  }
+}
+
+.countdown-ring-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.countdown-ring-svg {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.countdown-ring-track {
+  fill: none;
+  stroke: rgba(180, 120, 62, 0.28);
+  stroke-width: 3.5;
+}
+
+.countdown-ring-progress {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-circumference, 175.93);
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.75));
+  animation: countdownRing var(--countdown-duration, 5s) linear forwards;
+}
+
+.countdown-ring-progress--static {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-circumference, 175.93);
+  stroke-dashoffset: 0;
+}
+
+.countdown-ring-paused {
+  animation-play-state: paused;
+}
+
+/* Custom sleek emerald & wood scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.4);
+  background: rgba(18, 11, 6, 0.55);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.35);
+  background: rgba(16, 185, 129, 0.45);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.6);
+  background: rgba(217, 119, 6, 0.65);
 }

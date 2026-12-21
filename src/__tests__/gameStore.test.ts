@@ -63,10 +63,9 @@ const baseSnapshot: GameStateSnapshot = {
 describe("useGameStore", () => {
   beforeEach(() => {
     useGameStore.getState().reset();
-    useGameStore.getState().setAutoMarkEnabled(true);
   });
 
-  it("auto-marks matching numbers when NUMBER_CALLED arrives", () => {
+  it("does not auto-mark matching numbers when NUMBER_CALLED arrives (manual marking only)", () => {
     useGameStore.getState().setSnapshot(baseSnapshot);
     useGameStore.getState().applyServerMessage({
       type: "NUMBER_CALLED",
@@ -77,7 +76,13 @@ describe("useGameStore", () => {
     const state = useGameStore.getState();
     expect(state.latestNumber?.number).toBe(22);
     expect(state.remainingCount).toBe(89);
-    expect(state.myTickets[0].markedNumbers).toEqual([22]);
+    expect(state.myTickets[0].markedNumbers).toEqual([]);
+
+    // Manual toggle marks and unmarks the number
+    useGameStore.getState().toggleLocalTicketMark("tkt_1", 22);
+    expect(useGameStore.getState().myTickets[0].markedNumbers).toEqual([22]);
+    useGameStore.getState().toggleLocalTicketMark("tkt_1", 22);
+    expect(useGameStore.getState().myTickets[0].markedNumbers).toEqual([]);
   });
 
   it("updates winners and prize counts on WINNER_DECLARED", () => {

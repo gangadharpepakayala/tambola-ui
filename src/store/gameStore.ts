@@ -32,34 +32,16 @@ interface GameStoreState {
   myPlayerId: string | null;
   myRole: PlayerRole | null;
   myTickets: TambolaTicketDTO[];
-  autoMarkEnabled: boolean;
   wsStatus: WSConnectionState;
   toasts: ToastItem[];
 
   setSnapshot: (snapshot: GameStateSnapshot) => void;
   setWsStatus: (status: WSConnectionState) => void;
-  setAutoMarkEnabled: (enabled: boolean) => void;
   toggleLocalTicketMark: (ticketId: string, num: number) => void;
   applyServerMessage: (msg: ServerWSMessage) => void;
   addToast: (toast: Omit<ToastItem, "id">) => void;
   dismissToast: (id: string) => void;
   reset: () => void;
-}
-
-function autoMarkTicketsForNumber(
-  tickets: TambolaTicketDTO[],
-  calledNum: number
-): TambolaTicketDTO[] {
-  return tickets.map((t) => {
-    const hasNumber = t.grid.some((row) => row.includes(calledNum));
-    if (!hasNumber || t.markedNumbers.includes(calledNum)) {
-      return t;
-    }
-    return {
-      ...t,
-      markedNumbers: [...t.markedNumbers, calledNum].sort((a, b) => a - b),
-    };
-  });
 }
 
 export const useGameStore = create<GameStoreState>((set, get) => ({
@@ -74,7 +56,6 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   myPlayerId: null,
   myRole: null,
   myTickets: [],
-  autoMarkEnabled: true,
   wsStatus: "disconnected",
   toasts: [],
 
@@ -94,8 +75,6 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }),
 
   setWsStatus: (wsStatus) => set({ wsStatus }),
-
-  setAutoMarkEnabled: (autoMarkEnabled) => set({ autoMarkEnabled }),
 
   toggleLocalTicketMark: (ticketId, num) =>
     set((state) => ({
@@ -193,18 +172,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
             ? state.calledNumbers
             : [...state.calledNumbers, msg.calledNumber];
 
-          const shouldAutoMark =
-            state.autoMarkEnabled &&
-            state.room?.settings.autoMarkAllowed !== false &&
-            state.myRole === "player";
-
           return {
             calledNumbers,
             latestNumber: msg.calledNumber,
             remainingCount: msg.remainingCount,
-            myTickets: shouldAutoMark
-              ? autoMarkTicketsForNumber(state.myTickets, msg.calledNumber.number)
-              : state.myTickets,
           };
         });
         break;

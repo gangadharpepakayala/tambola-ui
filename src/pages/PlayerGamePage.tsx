@@ -24,11 +24,9 @@ export function PlayerGamePage() {
     claims,
     winners,
     myTickets,
-    autoMarkEnabled,
     wsStatus,
     setSnapshot,
     setWsStatus,
-    setAutoMarkEnabled,
     toggleLocalTicketMark,
     applyServerMessage,
     addToast,
@@ -152,11 +150,9 @@ export function PlayerGamePage() {
       claims={claims}
       winners={winners}
       myTickets={myTickets}
-      autoMarkEnabled={autoMarkEnabled}
       wsStatus={wsStatus}
       busyAction={null}
       claimingPrize={claimingPrize}
-      onToggleAutoMark={setAutoMarkEnabled}
       onToggleNumber={handleToggleNumber}
       onClaimPrize={handleClaimPrize}
       onCopyInvite={copyInvite}

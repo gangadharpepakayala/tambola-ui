@@ -11,14 +11,14 @@ interface HeaderProps {
 
 export function Header({ roomCode, roomName, wsStatus, rightSlot }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0b0920]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-amber-700/40 bg-[#1b1008]/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 shadow-lg shadow-violet-500/25">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 via-teal-600 to-amber-500 shadow-lg shadow-emerald-600/25 ring-1 ring-amber-300/35">
             <Sparkles className="h-5 w-5 text-white" />
           </div>
           <div>
-            <span className="text-base font-extrabold tracking-tight bg-gradient-to-r from-white via-violet-200 to-amber-200 bg-clip-text text-transparent">
+            <span className="text-base font-extrabold tracking-tight bg-gradient-to-r from-white via-emerald-200 to-amber-200 bg-clip-text text-transparent">
               Tambola Royale
             </span>
             {roomName && (

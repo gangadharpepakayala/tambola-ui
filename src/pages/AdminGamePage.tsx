@@ -6,7 +6,7 @@ import { api } from "../lib/api";
 import { getRoomSession } from "../lib/storage";
 import { TambolaWSClient } from "../lib/ws";
 import { useGameStore } from "../store/gameStore";
-import type { PlayerDTO, PrizeCode, TambolaTicketDTO } from "../types/game";
+import type { PrizeCode } from "../types/game";
 
 export function AdminGamePage() {
   const { roomCode = "" } = useParams();
@@ -24,11 +24,9 @@ export function AdminGamePage() {
     claims,
     winners,
     myTickets,
-    autoMarkEnabled,
     wsStatus,
     setSnapshot,
     setWsStatus,
-    setAutoMarkEnabled,
     toggleLocalTicketMark,
     applyServerMessage,
     addToast,
@@ -38,10 +36,6 @@ export function AdminGamePage() {
   const wsRef = useRef<TambolaWSClient | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [claimingPrize, setClaimingPrize] = useState<PrizeCode | null>(null);
-  const [inspectedPlayer, setInspectedPlayer] = useState<{
-    player: PlayerDTO;
-    tickets: TambolaTicketDTO[];
-  } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -125,23 +119,6 @@ export function AdminGamePage() {
     }
   };
 
-  const handleInspectPlayer = async (player: PlayerDTO) => {
-    if (!session) return;
-    try {
-      const res = await api.getRoomTickets(code, session.token);
-      setInspectedPlayer({
-        player,
-        tickets: res.tickets.filter((t) => t.playerId === player.id),
-      });
-    } catch (err) {
-      addToast({
-        kind: "error",
-        title: "Cannot Load Tickets",
-        message: err instanceof Error ? err.message : "Failed",
-      });
-    }
-  };
-
   const copyInvite = async () => {
     const url = `${window.location.origin}/join?code=${code}`;
     try {
@@ -189,11 +166,9 @@ export function AdminGamePage() {
       claims={claims}
       winners={winners}
       myTickets={myTickets}
-      autoMarkEnabled={autoMarkEnabled}
       wsStatus={wsStatus}
       busyAction={busyAction}
       claimingPrize={claimingPrize}
-      onToggleAutoMark={setAutoMarkEnabled}
       onToggleNumber={handleToggleNumber}
       onClaimPrize={handleClaimPrize}
       onCopyInvite={copyInvite}
@@ -208,9 +183,6 @@ export function AdminGamePage() {
       onRejectClaim={(id) =>
         runAction(`reject:${id}`, () => api.rejectClaim(code, id, session.token))
       }
-      onInspectPlayer={handleInspectPlayer}
-      inspectedPlayer={inspectedPlayer}
-      onCloseInspect={() => setInspectedPlayer(null)}
     />
   );
 }

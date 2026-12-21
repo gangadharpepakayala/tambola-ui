@@ -51,7 +51,7 @@ export function CreateRoomPage() {
           autoCallEnabled,
           callIntervalSeconds,
           claimValidationMode,
-          autoMarkAllowed: true,
+          autoMarkAllowed: false,
         },
         enabledPrizes: prizes.map((p) => ({
           prizeCode: p.prizeCode,
@@ -90,7 +90,7 @@ export function CreateRoomPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-3xl border border-white/10 bg-slate-900/70 p-6 sm:p-8 shadow-2xl space-y-6 backdrop-blur-md"
+          className="rounded-3xl border border-amber-700/45 bg-[#0c261d]/90 p-6 sm:p-8 shadow-2xl space-y-6 backdrop-blur-md"
         >
           <div>
             <h1 className="text-2xl font-black text-white">Create Game Room</h1>
@@ -212,7 +212,7 @@ export function CreateRoomPage() {
                     onClick={() => setClaimValidationMode(mode)}
                     className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all cursor-pointer ${
                       claimValidationMode === mode
-                        ? "border-violet-400 bg-violet-500/20 text-white"
+                        ? "border-emerald-400 bg-emerald-500/20 text-white"
                         : "border-white/10 bg-white/[0.02] text-slate-400 hover:bg-white/[0.05]"
                     }`}
                   >
@@ -253,7 +253,7 @@ export function CreateRoomPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-500/25 hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-600 to-amber-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer"
           >
             {submitting ? (
               <>
