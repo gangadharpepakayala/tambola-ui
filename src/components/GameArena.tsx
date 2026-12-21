@@ -461,18 +461,9 @@ export function GameArena({
             <div className="flex items-center gap-2">
               <Ticket className="h-4 w-4 text-[#1f7436]" />
               <h2 className="text-xs sm:text-sm font-extrabold text-[#163820]">Your Ticket</h2>
-              {isHost && (
-                <span className="rounded-full bg-[#dcfce7] border border-emerald-300 px-2 py-0.5 text-[10px] font-bold text-[#166534]">
-                  Host Playing
-                </span>
-              )}
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-[#196f30] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
-                Manual Marking
-              </span>
-
               {myTickets.length > 1 && (
                 <div className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-[#f6fbf7] px-1.5 py-0.5 text-[11px] font-bold text-[#163820]">
                   <button
