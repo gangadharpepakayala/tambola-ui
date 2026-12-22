@@ -35,6 +35,7 @@ export function AdminGamePage() {
 
   const wsRef = useRef<TambolaWSClient | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [claimingPrize, setClaimingPrize] = useState<PrizeCode | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -73,13 +74,16 @@ export function AdminGamePage() {
 
   const runAction = async (name: string, fn: () => Promise<unknown>) => {
     setBusyAction(name);
+    setActionError(null);
     try {
       await fn();
     } catch (err) {
+      const msg = err instanceof Error ? err.message : "Error";
+      setActionError(msg);
       addToast({
         kind: "error",
         title: "Action Failed",
-        message: err instanceof Error ? err.message : "Error",
+        message: msg,
       });
     } finally {
       setBusyAction(null);
@@ -168,6 +172,7 @@ export function AdminGamePage() {
       myTickets={myTickets}
       wsStatus={wsStatus}
       busyAction={busyAction}
+      actionError={actionError}
       claimingPrize={claimingPrize}
       onToggleNumber={handleToggleNumber}
       onClaimPrize={handleClaimPrize}
@@ -177,7 +182,13 @@ export function AdminGamePage() {
       onResumeGame={() => runAction("resume", () => api.resumeGame(code, session.token))}
       onCallNumber={() => runAction("call", () => api.callNumber(code, session.token))}
       onEndGame={() => runAction("end", () => api.endGame(code, session.token))}
-      onNewGame={() => runAction("newGame", () => api.newGame(code, session.token))}
+      onNewGame={() =>
+        runAction("newGame", async () => {
+          await api.newGame(code, session.token);
+          const snap = await api.getState(code, session.token);
+          setSnapshot(snap);
+        })
+      }
       onApproveClaim={(id) =>
         runAction(`approve:${id}`, () => api.approveClaim(code, id, session.token))
       }
