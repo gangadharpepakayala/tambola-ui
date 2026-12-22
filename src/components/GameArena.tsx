@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   AlertTriangle,
-  Award,
   Check,
   CheckCircle2,
   ChevronLeft,
@@ -9,11 +8,14 @@ import {
   Clock,
   Copy,
   Crown,
+  Grid3x3,
   Home,
   LayoutGrid,
   LogOut,
   Pause,
   Play,
+  RotateCcw,
+  Scan,
   Settings,
   Square,
   Ticket,
@@ -61,6 +63,7 @@ interface GameArenaProps {
   onResumeGame?: () => void;
   onCallNumber?: () => void;
   onEndGame?: () => void;
+  onNewGame?: () => void;
   onApproveClaim?: (claimId: string) => void;
   onRejectClaim?: (claimId: string) => void;
 }
@@ -89,6 +92,46 @@ function formatRelativeTime(iso: string): string {
   return `${Math.floor(mins / 60)}h ago`;
 }
 
+function renderPrizeIcon(prizeCode: PrizeCode) {
+  switch (prizeCode) {
+    case "FOUR_CORNERS":
+      return <Scan className="h-5 w-5 text-[#196f30]" />;
+    case "EARLY_FIVE":
+      return (
+        <div className="flex flex-col items-center justify-center text-[9px] font-black leading-[1.05] text-[#196f30]">
+          <span>1 2</span>
+          <span>3 4 5</span>
+        </div>
+      );
+    case "TOP_LINE":
+      return (
+        <div className="flex flex-col gap-[3px] w-5">
+          <span className="h-[3px] w-full rounded-full bg-[#196f30]" />
+          <span className="h-[2px] w-full rounded-full bg-emerald-200" />
+          <span className="h-[2px] w-full rounded-full bg-emerald-200" />
+        </div>
+      );
+    case "MIDDLE_LINE":
+      return (
+        <div className="flex flex-col gap-[3px] w-5">
+          <span className="h-[2px] w-full rounded-full bg-emerald-200" />
+          <span className="h-[3px] w-full rounded-full bg-[#196f30]" />
+          <span className="h-[2px] w-full rounded-full bg-emerald-200" />
+        </div>
+      );
+    case "BOTTOM_LINE":
+      return (
+        <div className="flex flex-col gap-[3px] w-5">
+          <span className="h-[2px] w-full rounded-full bg-emerald-200" />
+          <span className="h-[2px] w-full rounded-full bg-emerald-200" />
+          <span className="h-[3px] w-full rounded-full bg-[#196f30]" />
+        </div>
+      );
+    default:
+      return <Grid3x3 className="h-5 w-5 text-[#196f30]" />;
+  }
+}
+
 export function GameArena({
   role,
   room,
@@ -111,6 +154,7 @@ export function GameArena({
   onResumeGame,
   onCallNumber,
   onEndGame,
+  onNewGame,
   onApproveClaim,
   onRejectClaim,
 }: GameArenaProps) {
@@ -233,6 +277,23 @@ export function GameArena({
   const pendingCount = claims.filter((c) => c.status === "pending").length;
   const visibleAvatars = players.slice(0, 6);
   const extraPlayersCount = Math.max(0, players.length - visibleAvatars.length);
+  const enabledPrizes = useMemo(() => prizes.filter((p) => p.isEnabled), [prizes]);
+  const latestWinner = winners.length > 0 ? winners[winners.length - 1] : null;
+  const fullHousePrizes = useMemo(
+    () =>
+      prizes.filter(
+        (p) =>
+          p.isEnabled &&
+          (p.prizeCode === "FULL_HOUSE" ||
+            p.prizeCode === "SECOND_FULL_HOUSE" ||
+            p.prizeCode === "THIRD_FULL_HOUSE")
+      ),
+    [prizes]
+  );
+  const allFullHouseClaimed =
+    fullHousePrizes.length > 0 && fullHousePrizes.every((p) => p.winnersCount >= p.maxWinners);
+  const canClaimNow =
+    Boolean(selectedTicket) && (room.status === "active" || room.status === "paused");
 
   return (
     <div className="min-h-[100dvh] sm:h-[100dvh] flex flex-col bg-gradient-to-b from-[#e9f4ec] via-[#f4f8f4] to-[#e6f1e8] text-[#163820] overflow-x-hidden sm:overflow-hidden">
@@ -512,122 +573,110 @@ export function GameArena({
           </div>
         </section>
 
-        {/* Right: Winning Claims + Claim Prize button at bottom */}
+        {/* Right: Claims Grid + Latest Claim + Show Winners button */}
         <section className="sm:col-span-5 flex flex-col min-h-0 rounded-2xl border border-emerald-200/90 bg-white/95 p-2.5 sm:p-3.5 shadow-sm">
           <div className="shrink-0 flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-1.5">
               <Trophy className="h-4 w-4 text-amber-500" />
-              <h2 className="text-xs sm:text-sm font-extrabold text-[#163820]">
-                Winning Claims ({claimFeed.length})
-              </h2>
+              <h2 className="text-xs sm:text-sm font-extrabold text-[#163820]">Claims</h2>
+              {isHost && pendingCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowPrizesModal(true)}
+                  className="rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-800 cursor-pointer"
+                >
+                  {pendingCount} pending
+                </button>
+              )}
             </div>
-            {isHost && pendingCount > 0 && (
-              <span className="rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                {pendingCount} pending
+
+            {latestWinner ? (
+              <div
+                key={latestWinner.id}
+                className="animate-claim-pop inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-[#f2faf4] px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold text-[#163820] max-w-[65%]"
+              >
+                <span className="truncate">
+                  Latest Claim: <strong>{latestWinner.playerName}</strong>
+                </span>
+                <span className="text-[#196f30] font-bold shrink-0">• {latestWinner.prizeName}</span>
+              </div>
+            ) : (
+              <span className="rounded-full border border-emerald-100 bg-[#f6fbf7] px-2.5 py-0.5 text-[10px] font-medium text-emerald-800/60">
+                No claims yet
               </span>
             )}
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-1">
-            {claimFeed.length === 0 ? (
-              <div className="h-full min-h-[100px] flex flex-col items-center justify-center rounded-xl border border-dashed border-emerald-200 bg-[#f7fbf8] px-4 py-4 text-center">
-                <Trophy className="h-6 w-6 text-amber-500/60 mb-1.5" />
-                <p className="text-xs font-semibold text-[#163820]">No winning claims yet.</p>
-                <p className="text-[11px] text-emerald-800/70 mt-0.5">
-                  Tap <strong>Claim Prize</strong> below when your ticket completes a pattern!
-                </p>
-              </div>
-            ) : (
-              claimFeed.map((item, idx) => {
-                const isApproved = item.status === "approved";
-                const isPending = item.status === "pending";
+          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {enabledPrizes.map((prize) => {
+                const prizeWinners = winners.filter((w) => w.prizeCode === prize.prizeCode);
+                const isClaimed = prize.winnersCount >= prize.maxWinners;
+                const lastPrizeWinner =
+                  prizeWinners.length > 0 ? prizeWinners[prizeWinners.length - 1] : null;
+                const isClaimingThis = claimingPrize === prize.prizeCode;
 
                 return (
                   <div
-                    key={item.id}
-                    className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 ${
-                      isApproved
-                        ? "border-emerald-200 bg-[#eaf7ed]"
-                        : isPending
-                        ? "border-amber-200 bg-amber-50/80"
-                        : "border-rose-200 bg-rose-50/80"
+                    key={prize.prizeCategoryId}
+                    className={`relative flex flex-col items-center justify-between rounded-xl border p-2 text-center transition-all ${
+                      isClaimed
+                        ? "border-[#76cc93] bg-[#dcf7e4]"
+                        : "border-emerald-200/90 bg-white shadow-xs"
                     }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-full text-xs font-black shadow-sm ${
-                          idx === 0
-                            ? "bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950"
-                            : idx === 1
-                            ? "bg-gradient-to-br from-slate-200 to-slate-400 text-slate-900"
-                            : "bg-gradient-to-br from-[#d9a468] to-[#a87842] text-white"
-                        }`}
-                      >
-                        {idx + 1}
+                    {isClaimed && (
+                      <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#22a047] text-white">
+                        <Check className="h-2.5 w-2.5 stroke-[3]" />
                       </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-extrabold text-[#163820]">{item.playerName}</p>
-                        <p className="truncate text-[11px] font-medium text-emerald-800/80">{item.subText}</p>
-                      </div>
+                    )}
+
+                    <div className="h-6 flex items-center justify-center mb-1">
+                      {renderPrizeIcon(prize.prizeCode)}
                     </div>
 
-                    <div className="shrink-0 flex flex-col items-end gap-0.5">
-                      {isApproved && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white border border-emerald-400 px-2 py-0.5 text-[10px] font-bold text-[#166534]">
-                          <CheckCircle2 className="h-3 w-3 text-[#22a047]" />
-                          Claimed
+                    <p className="text-[11px] font-extrabold text-[#163820] leading-tight line-clamp-1">
+                      {prize.name}
+                    </p>
+
+                    <div className="mt-1.5 w-full flex items-center justify-center">
+                      {isClaimed ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#166534] truncate max-w-full">
+                          <CheckCircle2 className="h-3 w-3 shrink-0 text-[#22a047]" />
+                          <span className="truncate">
+                            Claimed by {lastPrizeWinner?.playerName ?? "Winner"}
+                          </span>
                         </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!canClaimNow || isClaimingThis}
+                          onClick={() => {
+                            if (selectedTicket && canClaimNow) {
+                              onClaimPrize(selectedTicket.id, prize.prizeCode);
+                            }
+                          }}
+                          className="w-full max-w-[96px] rounded-full border border-[#22a047] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#163820] hover:bg-emerald-50 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        >
+                          {isClaimingThis ? "..." : "Claim"}
+                        </button>
                       )}
-                      {isPending && (
-                        <div className="flex items-center gap-1">
-                          {isHost && item.claimId && onApproveClaim && onRejectClaim ? (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => onApproveClaim(item.claimId!)}
-                                className="inline-flex items-center gap-0.5 rounded-md bg-[#22a047] px-2 py-0.5 text-[10px] font-bold text-white hover:bg-[#198037] cursor-pointer"
-                              >
-                                <Check className="h-3 w-3" />
-                                Approve
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onRejectClaim(item.claimId!)}
-                                className="inline-flex items-center gap-0.5 rounded-md bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-rose-600 cursor-pointer"
-                              >
-                                <X className="h-3 w-3" />
-                              </button>
-                            </>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                              <Clock className="h-3 w-3" />
-                              Pending
-                            </span>
-                          )}
-                        </div>
-                      )}
-                      {item.status === "rejected" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 border border-rose-300 px-2 py-0.5 text-[10px] font-bold text-rose-800">
-                          Rejected
-                        </span>
-                      )}
-                      <span className="text-[10px] text-emerald-800/60">{item.timeText}</span>
                     </div>
                   </div>
                 );
-              })
-            )}
+              })}
+            </div>
           </div>
 
-          {/* Claim Prize Button in Winning Claims bottom section */}
+          {/* Show Winners Button in Claims bottom section */}
           <div className="shrink-0 pt-2 mt-2 border-t border-emerald-100">
             <button
               type="button"
               onClick={() => setShowPrizesModal(true)}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d8aa6f] via-[#c79355] to-[#b07b3d] px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:brightness-105 transition-all cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1c5e2d] via-[#267339] to-[#1a5629] px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:brightness-110 transition-all cursor-pointer"
             >
-              <Award className="h-4 w-4 text-amber-100" />
-              <span>Claim Prize</span>
+              <Trophy className="h-4 w-4 text-amber-300" />
+              <span>Show Winners ({winners.length})</span>
             </button>
           </div>
         </section>
@@ -724,18 +773,14 @@ export function GameArena({
         </div>
       )}
 
-      {/* Modal: Claim Prize */}
+      {/* Modal: Show Winners & Pending Claims */}
       {showPrizesModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm">
           <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-emerald-200 bg-white p-4 shadow-2xl space-y-3 text-[#163820]">
             <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-extrabold">Claim a Prize</h3>
-                {selectedTicket && (
-                  <p className="text-[11px] text-emerald-800/70">
-                    Claiming with Ticket #{selectedTicket.ticketNumber}
-                  </p>
-                )}
+              <div className="flex items-center gap-2">
+                <Trophy className="h-4 w-4 text-amber-500" />
+                <h3 className="text-sm font-extrabold">Winning Claims ({claimFeed.length})</h3>
               </div>
               <button
                 type="button"
@@ -745,20 +790,100 @@ export function GameArena({
                 <X className="h-4 w-4" />
               </button>
             </div>
+
+            {claimFeed.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-emerald-200 bg-[#f7fbf8] p-6 text-center text-xs text-emerald-800/75">
+                No claims yet. Tap <strong>Claim</strong> on any prize card when your ticket completes a pattern!
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                {claimFeed.map((item, idx) => {
+                  const isApproved = item.status === "approved";
+                  const isPending = item.status === "pending";
+
+                  return (
+                    <div
+                      key={item.id}
+                      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
+                        isApproved
+                          ? "border-emerald-200 bg-[#eaf7ed]"
+                          : isPending
+                          ? "border-amber-200 bg-amber-50/80"
+                          : "border-rose-200 bg-rose-50/80"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`shrink-0 flex h-7 w-7 items-center justify-center rounded-full text-xs font-black shadow-sm ${
+                            idx === 0
+                              ? "bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950"
+                              : idx === 1
+                              ? "bg-gradient-to-br from-slate-200 to-slate-400 text-slate-900"
+                              : "bg-gradient-to-br from-[#d9a468] to-[#a87842] text-white"
+                          }`}
+                        >
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-extrabold text-[#163820]">{item.playerName}</p>
+                          <p className="truncate text-[11px] font-medium text-emerald-800/80">{item.subText}</p>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0 flex flex-col items-end gap-0.5">
+                        {isApproved && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white border border-emerald-400 px-2 py-0.5 text-[10px] font-bold text-[#166534]">
+                            <CheckCircle2 className="h-3 w-3 text-[#22a047]" />
+                            Claimed
+                          </span>
+                        )}
+                        {isPending && (
+                          <div className="flex items-center gap-1">
+                            {isHost && item.claimId && onApproveClaim && onRejectClaim ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => onApproveClaim(item.claimId!)}
+                                  className="inline-flex items-center gap-0.5 rounded-md bg-[#22a047] px-2 py-0.5 text-[10px] font-bold text-white hover:bg-[#198037] cursor-pointer"
+                                >
+                                  <Check className="h-3 w-3" />
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => onRejectClaim(item.claimId!)}
+                                  className="inline-flex items-center gap-0.5 rounded-md bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-rose-600 cursor-pointer"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                                <Clock className="h-3 w-3" />
+                                Pending
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        {item.status === "rejected" && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 border border-rose-300 px-2 py-0.5 text-[10px] font-bold text-rose-800">
+                            Rejected
+                          </span>
+                        )}
+                        <span className="text-[10px] text-emerald-800/60">{item.timeText}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
             <PrizePanel
               prizes={prizes}
               claims={claims}
               winners={winners}
-              canClaim={
-                Boolean(selectedTicket) &&
-                (room.status === "active" || room.status === "paused")
-              }
+              canClaim={false}
               claimingPrize={claimingPrize}
-              onClaim={(prizeCode) => {
-                if (selectedTicket) {
-                  onClaimPrize(selectedTicket.id, prizeCode);
-                }
-              }}
             />
           </div>
         </div>
@@ -924,8 +1049,80 @@ export function GameArena({
         </div>
       )}
 
+      {/* Modal: Game Complete (Final Full House Claimed) */}
+      {allFullHouseClaimed && room.status !== "ended" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border-2 border-amber-300 bg-white p-5 shadow-2xl space-y-4 text-[#163820]">
+            <div className="text-center space-y-2">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950 shadow-md">
+                <Trophy className="h-7 w-7" />
+              </div>
+              <h3 className="text-lg font-extrabold">Final Full House Claimed!</h3>
+              <p className="text-xs text-emerald-800/75">
+                Number calling has stopped. Here are all the winners for this round:
+              </p>
+            </div>
+
+            <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+              {winners.map((w, idx) => (
+                <div
+                  key={w.id}
+                  className="flex items-center justify-between rounded-xl border border-emerald-200 bg-[#eaf7ed] px-3 py-2"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#22a047] text-[11px] font-black text-white">
+                      {idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-extrabold text-[#163820]">{w.playerName}</p>
+                      <p className="truncate text-[11px] text-[#166534]">
+                        {w.prizeName} • Ticket #{w.ticketNumber}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-semibold text-emerald-800/70 shrink-0">
+                    Call #{w.winningSequence}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {isHost ? (
+              <div className="flex items-center gap-2 pt-1">
+                {onNewGame && (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={onNewGame}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#23a349] to-[#157531] px-4 py-2.5 text-xs font-bold text-white shadow hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    New Game
+                  </button>
+                )}
+                {onEndGame && (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => setShowEndConfirmModal(true)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                  >
+                    <Square className="h-3.5 w-3.5 fill-current" />
+                    End Game
+                  </button>
+                )}
+              </div>
+            ) : (
+              <p className="text-center text-xs font-semibold text-emerald-800/75 pt-1">
+                Waiting for host to start a new game or end the room...
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Modal: Game Paused */}
-      {room.status === "paused" && (
+      {room.status === "paused" && !allFullHouseClaimed && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-2xl border border-amber-300 bg-white p-6 shadow-2xl text-center space-y-4 text-[#163820]">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">

@@ -177,6 +177,7 @@ export function AdminGamePage() {
       onResumeGame={() => runAction("resume", () => api.resumeGame(code, session.token))}
       onCallNumber={() => runAction("call", () => api.callNumber(code, session.token))}
       onEndGame={() => runAction("end", () => api.endGame(code, session.token))}
+      onNewGame={() => runAction("newGame", () => api.newGame(code, session.token))}
       onApproveClaim={(id) =>
         runAction(`approve:${id}`, () => api.approveClaim(code, id, session.token))
       }

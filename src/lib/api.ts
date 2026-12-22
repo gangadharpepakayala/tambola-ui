@@ -140,6 +140,14 @@ export const api = {
     );
   },
 
+  newGame(roomCode: string, token: string) {
+    return request<{ status: string }>(
+      `/api/rooms/${encodeURIComponent(roomCode)}/new-game`,
+      { method: "POST" },
+      token
+    );
+  },
+
   submitClaim(roomCode: string, token: string, ticketId: string, prizeCode: PrizeCode) {
     return request<{ claim: PrizeClaimDTO; winner?: WinnerDTO }>(
       `/api/rooms/${encodeURIComponent(roomCode)}/claims`,

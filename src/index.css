@@ -27,6 +27,25 @@
   animation: ballPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes claimCelebration {
+  0% {
+    transform: scale(0.82);
+    box-shadow: 0 0 0 0 rgba(34, 160, 71, 0.55);
+  }
+  55% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 8px rgba(34, 160, 71, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(34, 160, 71, 0);
+  }
+}
+
+.animate-claim-pop {
+  animation: claimCelebration 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Countdown progress ring for Calling Number */
 @keyframes countdownRing {
   from {
