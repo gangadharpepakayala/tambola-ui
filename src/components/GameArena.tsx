@@ -296,7 +296,7 @@ export function GameArena({
     Boolean(selectedTicket) && (room.status === "active" || room.status === "paused");
 
   return (
-    <div className="min-h-[100dvh] sm:h-[100dvh] flex flex-col bg-gradient-to-b from-[#e9f4ec] via-[#f4f8f4] to-[#e6f1e8] text-[#163820] overflow-x-hidden sm:overflow-hidden">
+    <div className="h-[100dvh] flex flex-col bg-gradient-to-b from-[#e9f4ec] via-[#f4f8f4] to-[#e6f1e8] text-[#163820] overflow-hidden">
       {/* 1. Top Header Bar (Forest Green Banner) */}
       <header className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#164b24] bg-gradient-to-r from-[#1c5e2d] via-[#267339] to-[#1a5629] px-2.5 py-2 sm:px-4 sm:py-2.5 text-white shadow-md">
         <div className="flex items-center gap-2 sm:gap-3">
@@ -514,10 +514,10 @@ export function GameArena({
         </button>
       </section>
 
-      {/* 3. Main Split: Your Ticket (Left) + Winning Claims (Right) */}
-      <main className="flex-1 min-h-0 mx-2.5 my-2 sm:mx-4 sm:my-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3">
+      {/* 3. Main Split: Your Ticket (Left) + Claims (Right) */}
+      <main className="flex-1 min-h-0 mx-2.5 my-2 sm:mx-4 sm:my-2.5 flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:gap-3">
         {/* Left: Your Ticket */}
-        <section className="sm:col-span-7 flex flex-col min-h-0 rounded-2xl border border-emerald-200/90 bg-white/95 p-2.5 sm:p-3.5 shadow-sm">
+        <section className="shrink-0 sm:shrink sm:col-span-7 flex flex-col min-h-0 rounded-2xl border border-emerald-200/90 bg-white/95 p-2.5 sm:p-3.5 shadow-sm">
           <div className="shrink-0 flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-2">
               <Ticket className="h-4 w-4 text-[#1f7436]" />
@@ -574,7 +574,7 @@ export function GameArena({
         </section>
 
         {/* Right: Claims Grid + Latest Claim + Show Winners button */}
-        <section className="sm:col-span-5 flex flex-col min-h-0 rounded-2xl border border-emerald-200/90 bg-white/95 p-2.5 sm:p-3.5 shadow-sm">
+        <section className="flex-1 min-h-0 sm:col-span-5 flex flex-col rounded-2xl border border-emerald-200/90 bg-white/95 p-2.5 sm:p-3.5 shadow-sm">
           <div className="shrink-0 flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-1.5">
               <Trophy className="h-4 w-4 text-amber-500" />
