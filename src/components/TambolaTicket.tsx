@@ -55,10 +55,10 @@ export function TambolaTicket({
               <button
                 key={`${rIdx}-${cIdx}`}
                 type="button"
-                disabled={!interactive || !isCalled}
+                disabled={!interactive || !isCalled || isMarked}
                 onClick={() => {
-                  if (interactive && isCalled && onToggleNumber) {
-                    onToggleNumber(ticket.id, num, !isMarked);
+                  if (interactive && isCalled && !isMarked && onToggleNumber) {
+                    onToggleNumber(ticket.id, num, true);
                   }
                 }}
                 aria-label={`Ticket ${ticket.ticketNumber} number ${num}`}
@@ -66,7 +66,7 @@ export function TambolaTicket({
                   compact ? "h-8 sm:h-10 lg:h-12 text-xs sm:text-sm lg:text-base" : "aspect-[4/3] sm:aspect-square text-sm sm:text-base"
                 } items-center justify-center rounded-lg font-extrabold transition-all ${
                   isMarked
-                    ? "bg-gradient-to-br from-[#23a349] to-[#157531] text-white shadow-md shadow-emerald-900/25 ring-1 ring-white/80 cursor-pointer"
+                    ? "bg-gradient-to-br from-[#23a349] to-[#157531] text-white shadow-md shadow-emerald-900/25 ring-1 ring-white/80 cursor-default"
                     : `bg-[#fbf4e8] text-[#1f291e] border border-[#c9a16e] shadow-sm ${
                         interactive && isCalled ? "hover:bg-[#f5e7d0] cursor-pointer" : "cursor-default"
                       }`

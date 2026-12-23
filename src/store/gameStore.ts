@@ -79,11 +79,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   toggleLocalTicketMark: (ticketId, num) =>
     set((state) => ({
       myTickets: state.myTickets.map((t) => {
-        if (t.id !== ticketId) return t;
-        const exists = t.markedNumbers.includes(num);
-        const markedNumbers = exists
-          ? t.markedNumbers.filter((n) => n !== num)
-          : [...t.markedNumbers, num].sort((a, b) => a - b);
+        if (t.id !== ticketId || t.markedNumbers.includes(num)) return t;
+        const markedNumbers = [...t.markedNumbers, num].sort((a, b) => a - b);
         return { ...t, markedNumbers };
       }),
     })),

@@ -36,7 +36,11 @@ describe("TambolaTicket", () => {
     const btn41 = screen.getByRole("button", { name: "Ticket 1 number 41" });
     expect(btn41).toBeDisabled();
 
-    // Called number 22 should be enabled and trigger callback
+    // Already marked number 1 should be disabled (cannot unmark)
+    const btn1 = screen.getByRole("button", { name: "Ticket 1 number 1" });
+    expect(btn1).toBeDisabled();
+
+    // Called unmarked number 22 should be enabled and trigger callback
     const btn22 = screen.getByRole("button", { name: "Ticket 1 number 22" });
     expect(btn22).not.toBeDisabled();
     fireEvent.click(btn22);

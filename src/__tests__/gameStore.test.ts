@@ -78,11 +78,11 @@ describe("useGameStore", () => {
     expect(state.remainingCount).toBe(89);
     expect(state.myTickets[0].markedNumbers).toEqual([]);
 
-    // Manual toggle marks and unmarks the number
+    // Manual toggle marks the number and cannot unmark it once marked
     useGameStore.getState().toggleLocalTicketMark("tkt_1", 22);
     expect(useGameStore.getState().myTickets[0].markedNumbers).toEqual([22]);
     useGameStore.getState().toggleLocalTicketMark("tkt_1", 22);
-    expect(useGameStore.getState().myTickets[0].markedNumbers).toEqual([]);
+    expect(useGameStore.getState().myTickets[0].markedNumbers).toEqual([22]);
   });
 
   it("updates winners and prize counts on WINNER_DECLARED", () => {
